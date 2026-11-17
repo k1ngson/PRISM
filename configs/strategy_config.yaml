@@ -1,0 +1,111 @@
+# configs/strategy_config.yaml
+# PRISM Production Strategy Parameters (Aligned with Phase 0 Empirical Revisions)
+
+# ---------------------------------------------------------------------------
+# 2.1 Two-Step EWMA WLS Residual Extraction
+# ---------------------------------------------------------------------------
+regression:
+  lookback_days: 60             # Rolling regression window (L_reg = 60)
+  ewma_half_life: 30            # Exponential decay half-life (H = 30)
+  ewma_lambda: 0.977159968      # Decay factor λ = 0.5^(1/30)
+  ridge_penalty: 1.0e-6         # Tikhonov regularization for numerical stability
+
+# ---------------------------------------------------------------------------
+# 2.2 Signal & Feature Formulation (Revised: 2-Day Accumulation + TS Norm)
+# ---------------------------------------------------------------------------
+signal:
+  accumulation_days: 2          # 2-day rolling cumulative residual: S_{i,t} = e_{i,t} + e_{i,t-1}
+  rolling_vol_lookback: 60      # Stock-specific rolling residual volatility window (sigma_{e,i,t})
+  adv_lookback_days: 20         # 20-day Average Daily Volume window (ADV20)
+  volume_multiplier_cap: 1.5    # Continuous volume multiplier cap: min(sqrt(AVR), 1.5)
+  min_cumulative_res_abs: 0.010 # Minimum 2-day cumulative residual threshold (1.0% noise filter)
+  n_long_candidates: 10         # Raw long candidate pool size (Q1 tail, 8-10 stocks)
+  n_short_candidates: 10        # Raw short candidate pool size (Q5 tail, 8-10 stocks)
+
+# ---------------------------------------------------------------------------
+# 2.3 Bidirectional Hard Purge Gatekeepers (15:45 EST Cutoff)
+# ---------------------------------------------------------------------------
+gatekeepers:
+  cutoff_time_est: "15:45"      # Hard timestamp cutoff to prevent post-close leakage
+  gap_filter_threshold: 0.035   # Bidirectional ±3.5% jump/drop hard purge proxy
+  earnings_blackout_hours: 48   # Pre/post scheduled earnings announcement blackout (hours)
+  nlp_distress_threshold: -0.60 # DisSimFinBERT negative sentiment cutoff
+  short_extreme_z: 1.644853626  # 95% one-tail threshold for short-side M&A squeeze protection
+  sec_8k_long_ban_items:        # SEC 8-K items triggering immediate long-side purge
+    - "1.03"                    # Bankruptcy or Receivership
+    - "2.04"                    # Acceleration of Direct Financial Obligation
+    - "4.02"                    # Non-Reliance on Previously Issued Financial Statements
+    - "8.01"                    # Material Legal Proceedings / DOJ / SEC Subpoena
+  sec_8k_short_ban_items:       # SEC 8-K items triggering immediate short-side purge
+    - "1.01"                    # Entry into a Material Definitive Agreement (M&A / Tender Offer)
+    - "5.01"                    # Changes in Control of Registrant
+
+# ---------------------------------------------------------------------------
+# 2.4 Dual Regime Switch (Macro & Dispersion Filter)
+# ---------------------------------------------------------------------------
+regime:
+  vix_max: 30.0                 # Terminate new entries if VIX >= 30.0
+  delta_vix_5d_max: 5.0         # Terminate new entries if 5-day VIX spike >= +5.0
+  residual_std_floor: 0.006     # Minimum cross-sectional residual dispersion (0.6%)
+
+# ---------------------------------------------------------------------------
+# 2.5 Pre-Trade Alpha Factor Diagnostics (Dual-Track Protocol)
+# ---------------------------------------------------------------------------
+diagnostics:
+  min_top_bottom_spread_ann: 0.010 # Minimum annualized Q1-Q5 spread threshold (+1.0%)
+  require_negative_cond_ic: true   # Conditional Rank IC after purge must remain negative
+
+# ---------------------------------------------------------------------------
+# 3.1 / 3.2 Convex Quadratic Programming (Single-Period QP)
+# ---------------------------------------------------------------------------
+optimization:
+  cov_shrinkage_method: "ledoit_wolf"
+  risk_aversion: 0.75           # Risk aversion parameter λ (range: 0.5 - 1.0)
+  turnover_penalty: 0.0002      # L1 turnover penalty γ = 2.0 bps (induces Q2-Q4 sparsity)
+  dollar_neutral: true          # sum(w_i) == 0
+  beta_neutral: true            # sum(w_i * beta_i) == 0
+  sector_exposure_cap: 0.05     # |sum_{i in Sector_k} w_i| <= 5.0%
+  gross_leverage_max: 1.00      # sum(|w_i|) <= 100.0%
+  single_stock_cap: 0.05        # -5.0% <= w_i <= +5.0%
+
+# ---------------------------------------------------------------------------
+# 4.1 / 4.2 Execution & Microstructure Friction Model
+# ---------------------------------------------------------------------------
+execution:
+  entry_execution_type: "MOC"   # 16:00 EST Market-on-Close auction entry
+  fixed_fee_per_share: 0.0035   # Exchange & clearing fee per share ($0.0035)
+  reg_fee_notional_rate: 0.0000278 # Regulatory fee on notional value
+  effective_half_spread_bps: 1.5   # S&P 100 effective half-spread (1.5 bps)
+  short_borrow_fee_annual_bps: 35.0 # General Collateral (GC) borrow rate (25-50 bps range)
+  almgren_chriss_eta: 0.142     # Square-root market impact calibration coefficient η
+
+# ---------------------------------------------------------------------------
+# 4.3 Adaptive Auction Exit Protocols (T+3 Strictly Abolished)
+# ---------------------------------------------------------------------------
+exit:
+  t1_exit_type: "MOO"           # Stage 1: T+1 09:30 EST Market-on-Open auction
+  t1_profit_convergence_ratio: 0.60 # Exit at T+1 MOO if >= 60% of entry deviation is repaired
+  t1_exit_on_sign_flip: true    # Exit at T+1 MOO if idiosyncratic residual flips sign
+  t2_exit_type: "MOO"           # Stage 2: T+2 09:30 EST MOO secondary repair liquidation
+  hard_time_stop_deadline: "T+2_MOC" # Mandatory full clearance at T+2 16:00 MOC (Zero T+3 carryover)
+  emergency_stop_sigma: 3.5     # Intraday/close market order stop if adverse move > 3.5 sigma
+
+# ---------------------------------------------------------------------------
+# 5.1 / 5.2 / 5.3 Backtest, Validation & Portfolio Risk Controls
+# ---------------------------------------------------------------------------
+backtest_and_validation:
+  initial_capital: 10000000.0   # $10M USD base notional
+  start_date: "2021-01-01"      # Phase 0/1 modern microstructure benchmark window
+  end_date: "2024-12-31"
+  use_pit_universe: true        # Enforce Point-in-Time S&P 100 constituent mask
+  cpcv_embargo_days: 3          # 3-day embargo window for Combinatorial Purged CV
+  monte_carlo_sims: 10000       # Number of Block Bootstrap simulations
+  bootstrap_block_size: 5       # Block length B = 5 trades
+
+risk_control:
+  daily_loss_limit: 0.02        # 2.0% single-day NAV loss triggers 48h entry freeze
+  freeze_hours_after_loss: 48
+  max_drawdown_limit: 0.06      # 6.0% peak-to-trough drawdown triggers full cash liquidation
+  vix_circuit_breaker: 30.0
+  vix_resume_below: 28.0
+  vix_resume_consecutive_days: 3

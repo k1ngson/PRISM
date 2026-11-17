@@ -1,0 +1,13 @@
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lll}
+\toprule
+Layer & Trigger\_Condition & Purge\_Window \\
+\midrule
+Layer 1: Overnight Gap Gate & abs(Open / Prev\_Close - 1.0) >= 3.5\% & Immediate intraday lockout (1 day) \\
+Layer 2: Earnings Window Gate & Scheduled 10-Q/10-K earnings announcement & [T-2, T+1] trading days \\
+Layer 3: SEC 8-K Event Gate & Material corporate disclosures (Item 1-4) & 48-hour quarantine from filing timestamp \\
+Layer 4: Bloomberg Sentiment Gate & Institutional news sentiment shock <= -2.5 sigma & Until sentiment mean-reverts above -1.0 sigma \\
+\bottomrule
+\end{tabular}
+\end{table}

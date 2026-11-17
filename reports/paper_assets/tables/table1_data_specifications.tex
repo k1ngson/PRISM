@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lll}
+\toprule
+Component & Specification & Details \\
+\midrule
+Investment Universe & S&P 100 Dynamic Survivorship-Free Constituents & 137 unique tickers, strict point-in-time mask \\
+Benchmark Factors & Market Proxy (SPY) + 11 GICS Sector SPDR ETFs & XLK, XLF, XLV, XLY, XLP, XLC, XLI, XLE, XLU, XLB, XLRE \\
+Residual Extraction & Two-Step Rolling EWMA WLS Regression & Lookback T = 60 days, Half-life = 30 days \\
+Optimization Framework & Single-Period Convex Quadratic Programming (QP) & Solved via Clarabel interior-point cone solver \\
+Sample Horizon & 2020-09-01 to 2024-12-31 & 1,088 aligned trading days (post 65d warm-up) \\
+\bottomrule
+\end{tabular}
+\end{table}

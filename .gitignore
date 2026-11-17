@@ -1,0 +1,107 @@
+# ==============================================================================
+# 1. SECRETS, CREDENTIALS & LOCAL ENVIRONMENT (CRITICAL)
+# ==============================================================================
+.env
+.env.*
+*.pem
+*.key
+secrets.json
+config/local_*.yaml
+config/credentials.*
+
+# ==============================================================================
+# 2. PYTHON & VIRTUAL ENVIRONMENTS
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Testing & linters
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ==============================================================================
+# 3. JUPYTER NOTEBOOKS
+# ==============================================================================
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# ==============================================================================
+# 4. QUANTITATIVE DATA, CACHES & LARGE BINARIES
+# ==============================================================================
+# Ignore raw/processed market data caches to keep repo lightweight
+data/
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.sqlite
+*.db
+
+*bloomberg*
+*Bloomberg*
+*BLOOMBERG*
+*sentiment*
+*newswire*
+
+# ==============================================================================
+# 5. LATEX / PAPER COMPILATION ARTIFACTS (Keep .tex, .bib, and final figures)
+# ==============================================================================
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+
+# ==============================================================================
+# 6. IDE & MACOS SYSTEM FILES
+# ==============================================================================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.vscode/
+.idea/
+*.swp
+*.swo
