@@ -52,16 +52,16 @@ To isolate the economic value of fundamental risk filtering, PRISM (**Config B P
 
 1. **Two-Step EWMA WLS Orthogonalization ($\mathrm{VIF} \equiv 1.0$):**
    * Purges systematic market (`SPY`) and 11 GICS sector ETF exposures via sequential Gram-Schmidt weighted least squares ($L_{\text{reg}} = 60$ days, half-life $= 30$ days), preventing macro sector rotations from contaminating single-stock residuals.
-   * Signals are volume-scaled and standardized into 2-day cumulative dislocation scores ($\tilde{Z}_{i,t}$), targeting the empirical $T+2$ reversion peak at $\vert{}\tilde{Z}_{i,t}\vert{} \ge 2.40$ ($+4.95\,\text{bps}$ spread).
+   * Signals are volume-scaled and standardized into 2-day cumulative dislocation scores ($`\tilde{Z}_{i,t}`$), targeting the empirical $T+2$ reversion peak at $`\vert{}\tilde{Z}_{i,t}\vert{} \ge 2.40`$ ($+4.95\,\text{bps}$ spread).
 2. **Four-Layer Bidirectional Risk Gatekeeper & The Invariance Property:**
-   * Evaluated strictly at **15:45 EST** prior to order generation across **141,592 stock-days** (137 historical constituents), achieving an **$82.89\%$ net clearance rate** ($17.11\%$ toxic purge) with **2,645 cross-layer synergistic activations**:
-     * **Layer 1 (Overnight Gap Gate):** Suspends assets with $\vert{}\text{Open}_t / \text{Close}_{t-1} - 1\vert{} \ge 3.5\%$ ($6.25\%$ excluded).
-     * **Layer 2 (Earnings Blackout):** Enforces a $[T-2, T+1]$ quarantine around 2,558 official SEC 8-K Item 2.02 disclosures to avoid PEAD drift ($7.66\%$ excluded).
-     * **Layer 3 (SEC Form 8-K Distress & M&A):** Blocks bankruptcy/restatements (Items 1.03, 2.04, 4.02, 8.01) on the long leg and cash buyout squeezes (Items 1.01, 5.01) on the short leg with a 20-day cooldown ($0.17\%$ excluded).
-     * **Layer 4 (Institutional Sentiment Cutoff):** Anchors news sentiment at **15:30 EST** (same-day cutoff) and filters operational distress at $\text{Score} \le -0.60$ ($4.80\%$ excluded).
+   * Evaluated strictly at **15:45 EST** prior to order generation across **141,592 stock-days** (137 historical constituents), achieving an **82.89% net clearance rate** (17.11% toxic purge) with **2,645 cross-layer synergistic activations**:
+     * **Layer 1 (Overnight Gap Gate):** Suspends assets with $`\vert{}\text{Open}_t / \text{Close}_{t-1} - 1\vert{} \ge 0.035`$ (6.25% excluded).
+     * **Layer 2 (Earnings Blackout):** Enforces a $[T-2, T+1]$ quarantine around 2,558 official SEC 8-K Item 2.02 disclosures to avoid PEAD drift (7.66% excluded).
+     * **Layer 3 (SEC Form 8-K Distress & M&A):** Blocks bankruptcy/restatements (Items 1.03, 2.04, 4.02, 8.01) on the long leg and cash buyout squeezes (Items 1.01, 5.01) on the short leg with a 20-day cooldown (0.17% excluded).
+     * **Layer 4 (Institutional Sentiment Cutoff):** Anchors news sentiment at **15:30 EST** (same-day cutoff) and filters operational distress at $\text{Score} \le -0.60$ (4.80% excluded).
 3. **Dimensionally-Aligned Convex QP Optimization (Clarabel SOCP):**
-   * Maps dimensionless $Z$-scores into physical expected basis-point returns ($\mu_{i,t} = -\kappa \cdot \sigma_{e,i,t} \cdot \tilde{Z}_{i,t}$, $\kappa=0.35$) to match $L_1$ turnover penalties ($\gamma = 2\,\text{bps}$) and Ledoit-Wolf shrinkage covariance ($\bm{\Sigma}_t$).
-   * Enforces six institutional constraints: Dollar Neutrality ($\vert{}\sum w_i\vert{} \le 0.02$), Beta Neutrality ($\vert{}\bm{\beta}^T \bm{w}\vert{} \le 0.03$), GICS Sector Cap ($\le 12\%$), Gross Leverage ($\le 100\%$), Single-Stock Cap ($\le 8\%$), and a Hard Candidate Mask ($w_i = 0$ for non-qualified assets) to eliminate ghost hedging.
+   * Maps dimensionless $Z$-scores into physical expected basis-point returns ($`\mu_{i,t} = -\kappa \cdot \sigma_{e,i,t} \cdot \tilde{Z}_{i,t}`$, $\kappa=0.35$) to match $L_1$ turnover penalties ($\gamma = 2\,\text{bps}$) and Ledoit-Wolf shrinkage covariance ($\boldsymbol{\Sigma}_t$).
+   * Enforces six institutional constraints: Dollar Neutrality ($\vert{}\sum w_i\vert{} \le 0.02$), Beta Neutrality ($\vert{}\boldsymbol{\beta}^T \boldsymbol{w}\vert{} \le 0.03$), GICS Sector Cap ($\le 12$%), Gross Leverage ($\le 100$%), Single-Stock Cap ($\le 8$%), and a Hard Candidate Mask ($w_i = 0$ for non-qualified assets) to eliminate ghost hedging.
 4. **Discrete Dual-Auction Lifecycle State Machine:**
    * Eliminates continuous intraday algorithmic slicing drag (*intraday bleed* of $-220\,\text{bps}$) by executing exclusively in official exchange auctions: **16:00 EST Market-on-Close (MOC)** entry, adaptive **$T+1$ 09:30 EST Market-on-Open (MOO)** early profit-taking ($\ge \max(0.20\vert{}S_{\text{entry}}\vert{}, 40\,\text{bps})$), and unconditional **$T+2$ 09:30 EST MOO** terminal exit.
 
