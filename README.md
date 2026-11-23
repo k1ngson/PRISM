@@ -34,16 +34,14 @@ To isolate the economic value of fundamental risk filtering, PRISM (**Config B P
 
 ## 2. Visual Diagnostics
 
-*(Note: Ensure image paths below match your committed figure directory, e.g., `reports/paper_assets/`)*
-
 <p align="center">
-  <img src="reports/paper_assets/fig2_production_vs_baseline.png" width="85%" alt="Cumulative Equity and Drawdown Profile">
+  <img src="reports/paper_assets/figures/fig2_production_vs_baseline.png" width="85%" alt="Cumulative Equity and Drawdown Profile">
   <br>
   <em><b>Figure 1:</b> Cumulative normalized equity and underwater drawdown trajectories comparing PRISM Production (Config B) against the Unconstrained Baseline across 2020–2024.</em>
 </p>
 
 <p align="center">
-  <img src="reports/paper_assets/tearsheet.png" width="85%" alt="PRISM Master Verification Tearsheet">
+  <img src="reports/tearsheet.png" width="85%" alt="PRISM Master Verification Tearsheet">
   <br>
   <em><b>Figure 2:</b> Four-panel production verification tearsheet: NAV curve, underwater drawdown, 10,000-path Stationary Block Bootstrap MDD distribution, and dynamic gross/net leverage audit.</em>
 </p>
