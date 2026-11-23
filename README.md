@@ -99,3 +99,10 @@ PRISM/
 │   └── paper_assets/                # Publication-ready figures and empirical tables
 ├── requirements.txt                 # Reproducible Python environment dependencies
 └── .gitignore                       # Strict exclusion of proprietary/commercial datasets
+```
+
+---
+
+## 5. Disclaimer
+
+This repository and accompanying research manuscript are provided strictly for academic and quantitative research purposes. Nothing herein constitutes investment advice, solicitation, or an offer to buy or sell any financial instrument.
